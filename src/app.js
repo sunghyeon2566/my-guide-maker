@@ -11,7 +11,7 @@ function setFmt(f) {
   fmt = f; store.set('fmt', f); step = 0; tab = '';
   draft = store.get('draft.' + f, null) || newDraft();
   studio = Object.assign({ guideId: '', text: '', topic: '', material: '', history: '', titleMode: 'structure', refs: [], over: {}, way: 'auto', chat: false }, store.get('studio.' + f, {}), { fmt: f });
-  job = running?.fmt === f ? running : store.get('job.' + f, f === 'long' ? store.get('job', null) : null); if (job) job.fmt ||= 'long';
+  job = running?.fmt === f ? running : store.get('job.' + f, f === 'long' ? store.get('job', null) : null); if (job) { job.fmt ||= 'long'; if (running !== job && !job.limit) job.error = ''; } // 지난번 오류 문구는 다시 보여 주지 않음
   Object.assign(look, { q: '', g: '', list: null, msg: '', duration: f === 'short' ? 'short' : 'long' });
 }
 const saveJob = j => store.set('job.' + j.fmt, j), myGuides = () => guides.filter(g => (g.fmt || 'long') === fmt);
@@ -146,7 +146,7 @@ function settings() {
   <section class="panel"><h3>Gemini API 키</h3><p class="help">제작 시나리오를 자동으로 만들 때 씁니다. <a target="_blank" rel="noopener" href="https://aistudio.google.com/apikey">Google AI Studio</a>에서 무료로 받을 수 있습니다. 무료 등급에 넣은 내용은 Google의 제품 개선에 쓰일 수 있으니 개인정보는 적지 마세요.</p><input type="password" data-key="gemini" value="${esc(keys.gemini)}" placeholder="키 붙여넣기" aria-label="Gemini API 키" autocomplete="off">
   <div class="two"><label class="field"><b>기본 모델</b><span>대본, 제목</span><input data-key="model" list="models" value="${esc(keys.model)}"></label><label class="field"><b>가벼운 모델</b><span>이미지 프롬프트</span><input data-key="lite" list="models" value="${esc(keys.lite)}"></label></div><datalist id="models"></datalist><button class="ghost" data-models>키 확인하고 모델 목록 불러오기</button></section>
   <section class="panel"><h3>유튜브 API 키</h3>${MODE.server ? '<p class="help">운영자가 연결해 두어 키가 없어도 됩니다. 공용 횟수가 떨어졌을 때만 내 키를 넣으세요.</p>' : '<p class="help">유튜브 조사를 자동으로 할 때 씁니다. Google Cloud 콘솔에서 <a target="_blank" rel="noopener" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com">YouTube Data API v3</a>를 켜고 사용자 인증 정보에서 API 키를 만드세요. 검색은 하루 100번까지 무료입니다.</p>'}<input type="password" data-key="youtube" value="${esc(keys.youtube)}" placeholder="키 붙여넣기" aria-label="유튜브 API 키" autocomplete="off"></section>
-  <div class="acts"><button class="main" data-closeset>완료</button><button class="link" data-clearkeys>이 브라우저에서 키 지우기</button></div></div>`;
+  <p class="help">프로그램 버전 ${VERSION}</p><div class="acts"><button class="main" data-closeset>완료</button><button class="link" data-clearkeys>이 브라우저에서 키 지우기</button></div></div>`;
 }
 let prev = 'home';
 function render(top) {
@@ -279,5 +279,11 @@ document.addEventListener('change', async e => {
 });
 addEventListener('beforeunload', e => { if (running) e.preventDefault(); });
 setFmt(fmt);
+// 브라우저가 옛 페이지를 보관해 보여 주면 새 버전으로 바꿈
+async function checkVersion() {
+  if (running || !location.protocol.startsWith('http')) return;
+  try { const v = (await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json()).v; if (v && v !== VERSION && !running && new URLSearchParams(location.search).get('v') !== v) location.replace(location.pathname + '?v=' + v); } catch {}
+}
+checkVersion(); document.addEventListener('visibilitychange', () => document.hidden || checkVersion());
 if (location.protocol.startsWith('http')) fetch('/api/config').then(r => r.ok && /json/.test(r.headers.get('content-type')) ? r.json() : null).then(c => { if (c?.youtube) { MODE.server = true; if (view !== 'home') render(); } }).catch(() => {});
 render();

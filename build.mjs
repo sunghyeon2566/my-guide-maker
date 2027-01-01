@@ -1,6 +1,9 @@
 // src/ 파일을 합쳐 docs/index.html 한 파일로 만듭니다: node build.mjs
 import { readFileSync as r, writeFileSync as w } from 'node:fs';
-const js = ['data', 'guide', 'engine', 'short', 'app'].map(f => r(`src/${f}.js`, 'utf8')).join('\n').replaceAll('</script', '<\\/script');
+import { createHash } from 'node:crypto';
+const src = ['data', 'guide', 'engine', 'short', 'app'].map(f => r(`src/${f}.js`, 'utf8')).join('\n').replaceAll('</script', '<\\/script');
+const v = createHash('sha256').update(src + r('src/style.css') + r('build.mjs')).digest('hex').slice(0, 8), js = `const VERSION = '${v}';\n${src}`;
+w('docs/version.json', JSON.stringify({ v }));
 w('docs/index.html', `<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>나만의 지침서</title><meta name="description" content="질문에 답을 골라 내 채널만의 영상 지침서와 제작 자료를 만듭니다.">
