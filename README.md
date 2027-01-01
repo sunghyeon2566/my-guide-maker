@@ -1,6 +1,6 @@
 # 나만의 지침서
 
-질문에 답을 골라 지침서를 만들고(1단계), 그 지침서로 제목·썸네일·대본·이미지 프롬프트를 만드는(2단계) 웹 프로그램입니다. 로그인이 없고, 만든 내용은 각자의 브라우저에만 저장됩니다.
+롱폼과 숏폼으로 나누어, 질문에 답을 골라 지침서를 만들고(지침서 제작) 그 지침서와 주제로 제목·썸네일·대본·이미지 프롬프트를 TXT로 만드는(제작 시나리오) 웹 프로그램입니다. 로그인이 없고, 만든 내용은 각자의 브라우저에만 저장됩니다.
 
 ## 바로 써 보기
 `docs/index.html`을 크롬에서 엽니다. 설정에 API 키를 넣으면 모든 기능이 됩니다.
@@ -38,6 +38,7 @@ npx wrangler secret put YOUTUBE_API_KEY
 
 ## 고치기
 - 질문과 선택지: `src/data.js`에서 `|새 선택지`를 덧붙입니다.
-- 지침서 문장: `src/guide.js`
+- 지침서 문장: `src/guide.js` (롱폼 `buildLong`, 숏폼 `buildShort`)
+- 숏폼 제작 과정과 TXT 모양: `src/short.js`
 - 고친 뒤 `node build.mjs`를 실행하면 `docs/index.html`이 새로 만들어집니다.
 - 확인: `node test/unit.mjs`, `node test/worker.mjs`, `node test/e2e.cjs`(Playwright 필요)

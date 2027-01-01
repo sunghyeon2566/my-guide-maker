@@ -254,12 +254,16 @@ const HOOKSCENES = [3,5,6,8,10,12,15];
 const TITLES = [3,5,10,15];
 const PEOPLE = [2,3,4,5,6];
 const USEDEV = [3,4,5,6,8,12];
-const HOOK_CTA = ['그 답은 지금부터 이어지는 이야기 속에 있습니다.','끝까지 들으시면 이 장면이 다르게 보이실 겁니다.','이야기가 마음에 닿으시면 구독으로 함께해 주세요. 이제 처음부터 시작하겠습니다.','그날 무슨 일이 있었는지, 처음으로 돌아가 보겠습니다.','구독과 좋아요를 눌러 주시면 본문에서 내용이 이어집니다.'];
-const INTROS = ['안녕하세요, {채널}입니다. 오늘 이야기를 시작하겠습니다.','{채널}에 오신 것을 환영합니다. 편안히 들어 주세요.','여기는 {채널}입니다. 오늘은 이 이야기 하나를 천천히 풀어 보겠습니다.','인사 없이 바로 이야기로 시작'];
-const OUTROS = ['지금까지 {채널}이었습니다. 다음 이야기에서 뵙겠습니다.','긴 시간 함께해 주셔서 고맙습니다. {채널}은 다음 이야기를 준비하겠습니다.','오늘 이야기는 여기까지입니다. {채널}이었습니다. 평안한 하루 보내세요.'];
-const OWN = ['내 목소리로 직접 녹음','중간에 내 해설 한 단락 넣기','내가 겪거나 들은 일화 넣기','직접 찾은 책·논문·기록 소개','직접 찍은 사진이나 영상 넣기','댓글 사연을 다음 편에 반영','지역 어르신이나 전문가 이야기 듣고 반영','장면에 맞춘 직접 편집과 효과음'];
+// 롱폼 본편 첫 문장에 들어가는 말
+const SAY = { folk:'옛날이야기를', strange:'옛날이야기를', court:'궁궐 이야기를', worldfolk:'세계의 옛이야기를', life:'살아가는 이야기를', khistory:'우리 역사 이야기를', whistory:'세계 역사 이야기를', docu:'사람 사는 이야기를', kpride:'우리나라 이야기를', person:'한 사람의 인생 이야기를', mystery:'풀리지 않은 이야기를', money:'돈과 기업 이야기를', science:'과학 이야기를', nature:'자연 이야기를', wisdom:'지혜로운 이야기를', geo:'세계 곳곳의 이야기를' };
+// 원본 지침서의 고정 문구
+const LONG_CTA = '구독과 좋아요를 눌러 주시면 본문에서 내용이 이어집니다.';
+const SHORT_CTA = '구독과 좋아요를 누르시면 다음 이야기가 계속 됩니다';
+const OUTROS = { long:['오늘도 {채널}의 긴 이야기를 끝까지 들어 주셔서 참으로 고맙습니다. 어디에 계시든 늘 평안하시기를 바랍니다.','지금까지 {채널}이었습니다. 다음 이야기에서 뵙겠습니다.','긴 시간 함께해 주셔서 고맙습니다. {채널}은 다음 이야기를 준비하겠습니다.'],
+  short:['구독과 좋아요를 누르시면 집안이 평안해 지실겁니다','오늘 이야기가 마음에 닿으셨다면 구독으로 함께해 주세요','{채널}을 구독하시면 내일도 이야기 하나를 들려 드리겠습니다'] };
 
 const STYLES = [
+ {id:'fairy',name:'전래동화 삽화',en:'traditional Korean fairy tale illustration style, warm emotional cinematic storybook illustration, bright yet natural traditional colors, expressive characters, soft dramatic lighting, painterly texture, clear facial expressions'},
  {id:'webtoon',name:'한국 웹툰',en:'Korean webtoon style digital illustration, clean bold black ink outlines, cel shading, expressive faces'},
  {id:'ink',name:'수묵담채',en:'traditional East Asian ink wash painting with light color washes, visible brush strokes, textured hanji paper, generous empty space'},
  {id:'minhwa',name:'민화풍',en:'Korean minhwa folk painting style, flat decorative shapes, vivid mineral pigments, naive charming proportions'},
@@ -282,5 +286,31 @@ const PALETTES = [
 
 const COMPS = ['extreme wide shot','medium shot','close-up','over-the-shoulder shot','low angle shot','high angle shot','side profile shot','rear view shot','POV shot','silhouette shot','hand close-up','doorway framing','foreground-background composition','wide establishing shot','extreme close-up'];
 
+// ---------- 숏폼 ----------
+// first: 1화, mid: 가운데 화, last: 마지막 화의 흐름
+const ARCS_S = {
+ fiction:[
+  {id:'secret',name:'정체를 쫓는 이야기',desc:'수상한 사람이나 사건의 정체가 한 겹씩 벗겨진다',first:'강한 사건 → 의문 → 작은 단서 → 작은 사건 마무리 → 정체를 묻는 질문',mid:'앞 질문의 답 하나 → 숨은 사연 → 갈등 한 단계 마무리 → 더 큰 비밀',last:'마지막 위기 → 진실 공개 → 앞선 단서로 반전 → 해결과 따뜻한 결말'},
+  {id:'rise',name:'쫓겨난 사람의 재기',desc:'가진 것을 빼앗긴 이가 손재주로 다시 일어선다',first:'내쫓기는 순간 → 끝내 지킨 물건 하나 → 첫 장사나 일의 성공 → 뜻밖의 단서',mid:'적인 줄 알았던 이의 진심 → 솜씨로 얻은 편 → 단서의 진짜 주인을 묻는 질문',last:'공개된 자리에서의 대결 → 지킨 물건의 비밀 → 제자리를 되찾음'},
+  {id:'thing',name:'물건 하나의 내력',desc:'낡은 물건이 사람과 사람을 잇는다',first:'있어서는 안 될 곳에서 나온 물건 → 주인 찾기 → 절반만 맞는 답 → 새로 드러난 흔적',mid:'물건에 얽힌 옛일 → 그것을 숨긴 사람 → 더 오래된 사연',last:'물건이 만들어진 진짜 까닭 → 마지막 선택 → 물건이 제자리로 돌아감'},
+  {id:'promise',name:'오래된 약속',desc:'잊힌 약속이 때가 되어 돌아온다',first:'약속을 지키러 온 낯선 이 → 기억하지 못하는 집 → 일부 사정이 밝혀짐 → 약속의 상대를 묻는 질문',mid:'약속이 깨진 까닭 → 대신 값을 치른 사람 → 남은 기한',last:'지키면 잃는 것 → 약속의 참뜻 → 늦게 이룬 약속'},
+  {id:'misread',name:'오해받은 사람',desc:'미움받던 이가 사실은 지키고 있었다',first:'모두가 손가락질하는 행동 → 피해를 막은 작은 일 → 이상한 행동이 또 이어짐',mid:'행동의 까닭 절반 공개 → 진짜 위험한 사람 → 말할 수 없었던 이유',last:'오해한 이들이 마주한 진실 → 앞 행동의 새로운 뜻 → 사과와 화해'},
+  {id:'fork',name:'두 사람의 갈림길',desc:'같은 처지의 두 사람이 다른 길을 간다',first:'뒤바뀐 두 사람의 현재 → 갈라진 날 → 첫 재회 → 숨긴 것 하나',mid:'성공의 숨은 값 → 더딘 사람의 선택 → 두 사람을 가른 진짜 일',last:'입장이 바뀐 자리 → 앞선 선택의 뜻 → 손을 내미는 결말'}],
+ fact:[
+  {id:'case',name:'의문에서 답으로',desc:'풀리지 않는 질문을 증거로 좁혀 간다',first:'믿기 힘든 사실 → 알려진 설명 → 확인된 답 하나 → 설명되지 않는 증거',mid:'새 증거 → 잘못 알려진 부분 정리 → 가장 큰 의문',last:'가장 강한 근거 → 지금 말할 수 있는 결론 → 남은 의미'},
+  {id:'myth',name:'통념 뒤집기',desc:'다들 아는 이야기가 실제와 다르다',first:'모두가 아는 말 → 맞지 않는 기록 → 바로잡히는 사실 하나 → 누가 퍼뜨렸는지 묻기',mid:'이야기가 바뀐 과정 → 맞는 부분 인정 → 진짜 쟁점',last:'원자료가 말하는 것 → 다시 세운 그림 → 오늘의 의미'},
+  {id:'person',name:'한 사람의 결정',desc:'큰 일을 한 사람의 선택으로 보여 준다',first:'결정의 순간 → 처한 상황 → 첫 결과 → 숨은 대가',mid:'반대한 사람들 → 실패 또는 위기 → 돌이킬 수 없는 선택',last:'결과 → 엇갈린 평가 → 남은 것'},
+  {id:'clock',name:'시간을 쫓는 기록',desc:'짧은 시간을 순서대로 따라간다',first:'사건 직전 → 첫 신호 → 막아낸 일 하나 → 놓친 신호',mid:'가장 위태로운 시각 → 현장의 판단 → 밝혀진 원인 하나',last:'마지막 순간 → 그 뒤의 조사 → 바뀐 것'},
+  {id:'versus',name:'두 운명 비교',desc:'닮은 둘이 왜 다른 끝을 맞았나',first:'닮은 둘의 정반대 결말 → 같은 출발점 → 첫 번째 차이',mid:'예상과 다른 공통점 → 결정적 차이의 단서',last:'운명을 가른 지점 → 근거 → 지금 배울 점'},
+  {id:'scale',name:'놀라운 숫자의 뜻',desc:'숫자 하나를 눈에 보이게 풀어 준다',first:'숫자 공개 → 생활에 빗대기 → 어떻게 가능한지 첫 설명 → 더 큰 숫자',mid:'숨은 조건 → 사람들의 노력 → 한계',last:'전체 그림 → 지금의 과제 → 다시 보이는 첫 숫자'}]};
+const HOOKS_S = {
+ fiction:[{id:'say',name:'핵심 인물의 한마디',rule:'첫 음성은 인물의 짧은 직접 대사입니다. 누가 어떤 상황에서 말했는지는 바로 다음 줄에서 밝힙니다.'},{id:'contrast',name:'반대되는 두 처지',rule:'신분, 과거와 현재, 겉모습과 진실처럼 상반된 두 사실을 첫 문장에서 맞붙입니다.'},{id:'thing',name:'있어서는 안 될 물건',rule:'뜻밖의 곳에서 나온 물건을 보여 주며 시작합니다.'},{id:'habit',name:'낯선 사람의 익숙한 행동',rule:'가족만 아는 버릇이나 말을 낯선 사람이 하는 순간으로 시작합니다.'},{id:'gone',name:'사라진 자리',rule:'있어야 할 사람이나 물건이 없는 장면으로 시작합니다.'}],
+ fact:[{id:'contrast',name:'함께 있을 수 없는 두 사실',rule:'둘 다 사실인데 어긋나 보이는 두 문장으로 시작합니다.'},{id:'number',name:'믿기 힘든 숫자',rule:'출처가 있는 숫자 하나로 시작합니다.'},{id:'scene',name:'현장 한가운데',rule:'가장 긴박한 순간의 행동 하나로 시작합니다.'},{id:'record',name:'기록 속 한 문장',rule:'출전이 확인된 짧은 인용으로 시작합니다.'},{id:'wrong',name:'잘못 알려진 상식',rule:'모두가 믿는 말을 먼저 하고 바로 뒤집습니다.'}]};
+const ENDINGS_S = { fiction:['가족이 다시 만나는 결말','누명과 억울함이 풀리는 결말','첫 장면과 반대되는 마지막 장면','오해를 푸는 늦은 사과','함께 밥을 먹는 장면','겨울이 지나고 봄이 오는 장면','물건이 제자리를 찾는 장면'], fact:ENDINGS.fact };
+const EPS = [1,2,3,5], SECS = [30,40,50,60], CUTS = [3,4,5,6,8], PEOPLE_S = [2,3,4,5,6], FEW = [1,3,5], USEDEV_S = [2,3,4,5];
+const KW_S = { folk:'야담 쇼츠', strange:'전설 쇼츠', court:'사극 쇼츠', life:'사연 쇼츠', worldfolk:'신화 쇼츠', khistory:'한국사 쇼츠', whistory:'세계사 쇼츠', docu:'다큐 쇼츠', kpride:'한국 해외반응 쇼츠', person:'인물 이야기 쇼츠', mystery:'미스터리 쇼츠', money:'경제 쇼츠', science:'과학 쇼츠', nature:'동물 쇼츠', wisdom:'명언 쇼츠', geo:'세계 지리 쇼츠' };
+
 // 수강생들이 함께 써 온 공용 지침서의 선택값: 겹침 비교 기준
-const ORIGINAL = { name:'기존 공용 지침서', a:{ genre:['folk'], arc:['reverse'], hook:['mid'], ending:['세월이 흐른 뒤 대물림','첫 장면으로 돌아가는 순환'], devices:DEVICES.fiction.slice(0,12), tone:[TONES[0]], sentence:[SENTENCES[0]], audience:[AUDIENCE[0]], comment:[COMMENTS[0]], minutes:[60], scenes:[140], hookSec:[60], hookScenes:[10], titles:[10], thumbs:[10], people:[5], useDev:[12], style:['webtoon'], palette:['warm'], hookCta:[HOOK_CTA[4]] } };
+const ORIGINALS = {
+ long:{ name:'기존 롱폼 지침서', a:{ genre:['folk'], arc:['reverse'], hook:['mid'], ending:['세월이 흐른 뒤 대물림','첫 장면으로 돌아가는 순환'], devices:DEVICES.fiction.slice(0,12), tone:[TONES[0]], sentence:[SENTENCES[0]], audience:[AUDIENCE[0]], comment:[COMMENTS[0]], style:['webtoon'], palette:['warm'] } },
+ short:{ name:'기존 숏폼 지침서', a:{ genre:['folk'], arc:['secret'], hook:['say','contrast'], ending:['가족이 다시 만나는 결말','첫 장면과 반대되는 마지막 장면'], devices:['과거가 담긴 물건','몸에 남은 흔적','사건을 푸는 증거물'], tone:[TONES[0]], audience:[AUDIENCE[0]], style:['fairy'], palette:['warm'] } } };
