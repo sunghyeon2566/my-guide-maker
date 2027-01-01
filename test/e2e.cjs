@@ -6,9 +6,11 @@ const shots = process.argv[2], origShort = process.argv[3];
   p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
   const u0 = { short: false }; let quota = true, lastMeta = '', shortPlan = '', scenePrompts = [];
   await p.route(/fonts\.g|ytimg/, r => r.abort());
-  await p.route(/googleapis\.com\/youtube/, r => { const u = r.request().url(); if (u.includes('/search')) u0.short = u.includes('videoDuration=short'); const ids = Array.from({ length: 12 }, (_, i) => `vid${String(i).padStart(8, '0')}`);
+  await p.route(/googleapis\.com\/youtube/, r => { if (r.request().headers()['x-goog-api-key'] !== 'y') return r.fulfill({ status: 400, json: { error: { message: 'bad key' } } }); const u = r.request().url(); if (u.includes('/search')) u0.short = u.includes('videoDuration=short'); const ids = Array.from({ length: 12 }, (_, i) => `vid${String(i).padStart(8, '0')}`);
     r.fulfill({ json: u.includes('/search') ? { items: ids.map(i => ({ id: { videoId: i } })) } : u.includes('/videos') ? { items: ids.map((i, n) => ({ id: i, snippet: { title: n === 11 ? 'English only' : `빈 지게를 지고 고개를 넘던 아버지 ${n} <b>x</b>`, channelTitle: '채널' + n, channelId: 'c' + n, publishedAt: '2026-11-02T00:00:00Z' }, statistics: { viewCount: String(50000 + n * 9000) }, contentDetails: { duration: u0.short ? (n === 10 ? 'PT9M' : 'PT50S') : 'PT1H2M3S' } })) } : { items: ids.map((_, n) => ({ id: 'c' + n, statistics: { subscriberCount: String(1000 * (n + 1)) } })) } }); });
   await p.route(/generativelanguage/, r => {
+    if (r.request().headers()['x-goog-api-key'] !== 'k') return r.fulfill({ status: 400, json: { error: { message: 'API key not valid. Please pass a valid API key.', details: [{ reason: 'API_KEY_INVALID' }] } } });
+    if (r.request().method() === 'GET') return r.fulfill({ json: { models: [{ name: 'models/gemini-flash-latest', supportedGenerationMethods: ['generateContent'] }] } });
     const q = JSON.parse(r.request().postData()), lite = r.request().url().includes('lite'), t = q.contents[0].parts[0].text; log[lite ? 'lite' : 'main']++;
     const ok = x => r.fulfill({ json: { candidates: [{ content: { parts: [{ text: typeof x === 'string' ? x : JSON.stringify(x) }] }, finishReason: 'STOP' }] } });
     if (q.tools) return r.fulfill({ status: 429, json: { error: { message: 'no grounding' } } });
@@ -27,7 +29,7 @@ const shots = process.argv[2], origShort = process.argv[3];
   });
   await p.goto('file://' + path.resolve(__dirname, '../docs/index.html')); const snap = async n => shots && p.screenshot({ path: `${shots}/${n}.png` });
   await snap('home');
-  await p.click('header >> text=설정'); await p.fill('[data-key=gemini]', 'k'); await p.fill('[data-key=youtube]', 'y'); await p.click('text=완료');
+  await p.click('header >> text=설정'); await p.fill('[data-key=gemini]', 'k'); await p.fill('[data-key=youtube]', 'y'); await p.click('[data-models]'); await p.waitForSelector('text=글 만들기도 됩니다'); await p.click('text=완료');
   await p.click('[data-fmt=long]'); await snap('hub'); await p.click('.door >> nth=0'); await p.click('[data-genre=folk]'); await snap('genre'); await p.click('[data-next]');
   assert.equal(await p.locator('.steps button').count(), 7); assert(!/이야기 재료|유튜브 조사/.test(await p.textContent('.steps')));
   for (let i = 1; i <= 5; i++) {

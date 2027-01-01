@@ -87,8 +87,8 @@ async function gemini({ key, model, system, parts, schema, search, onWait }) {
       onWait?.(`무료 한도(분당 횟수)에 맞춰 ${sec}초 쉽니다`); await wait(sec * 1000); continue;
     }
     if (r.status >= 500 && n < 4) { onWait?.('AI 서버가 붐벼 잠시 뒤 다시 시도합니다'); await wait(6000 * (n + 1)); continue; }
-    if (/API key/i.test(msg)) throw new Error('Gemini API 키가 맞지 않습니다. 설정에서 키를 다시 확인해 주세요.');
-    throw new Error(r.status === 404 ? `모델 ${model}을 찾을 수 없습니다. 설정에서 다른 모델을 골라 주세요.` : 'AI 요청 오류: ' + msg);
+    if (/API_KEY_INVALID/.test(raw) || /API key not valid/i.test(msg)) throw new Error('Gemini API 키가 맞지 않습니다. 설정에서 키를 다시 확인해 주세요.');
+    throw new Error(r.status === 404 ? `모델 ${model}을 찾을 수 없습니다. 설정에서 다른 모델을 골라 주세요.` : `AI 요청 오류(${r.status}): ${msg}`);
   }
 }
 const S = 'STRING', str = { type: S }, arr = items => ({ type: 'ARRAY', items }), obj = (p, opt = []) => ({ type: 'OBJECT', properties: p, required: Object.keys(p).filter(k => !opt.includes(k)) });
@@ -118,7 +118,7 @@ const fullPrompt = (job, en, keys, comp) => { const sh = sheetOf(job, keys); ret
 
 async function runStep(job, cfg, onWait) {
   const step = job.steps[job.done], o = job.out, sp = job.spec, fic = job.kind === 'fiction';
-  const call = (text, schema, x = {}) => gemini({ key: cfg.key, model: x.light ? cfg.lite : cfg.model, system: x.noGuide ? '' : '아래는 이 채널의 제작 지침서입니다. 지침서의 방향, 문체, 금지 사항을 지키되 이번 요청에서 말한 부분만 출력합니다.\n\n' + guideBody(job.guide), parts: [{ text }, ...(x.parts || [])], schema, search: x.search, onWait });
+  const call = (text, schema, x = {}) => gemini({ key: cfg.gemini, model: x.light ? cfg.lite : cfg.model, system: x.noGuide ? '' : '아래는 이 채널의 제작 지침서입니다. 지침서의 방향, 문체, 금지 사항을 지키되 이번 요청에서 말한 부분만 출력합니다.\n\n' + guideBody(job.guide), parts: [{ text }, ...(x.parts || [])], schema, search: x.search, onWait });
   const refs = job.refs.map(refLine).join('\n');
   const base = `주제: ${job.topic}\n${specLine(sp)}\n${job.history ? `이전 사용 목록 (이름, 사물, 대사, 전개를 다시 쓰지 말 것):\n${job.history}\n` : ''}${job.material ? `제작자가 준 자료 (가장 우선하는 근거):\n${job.material}\n` : ''}${o.research ? `조사한 내용:\n${o.research}\n` : ''}`;
   const design = () => `이야기 설계:\n${JSON.stringify({ logline: o.plan.logline, coreLine: o.plan.coreLine, objects: o.plan.objects, secret: o.plan.secret, characters: o.plan.characters.map(c => [c.key, c.ko]) })}`;

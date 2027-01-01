@@ -251,7 +251,7 @@ document.addEventListener('click', async e => {
   if ('closeset' in d) return go(prev);
   if ('clearkeys' in d) { keys.gemini = keys.youtube = ''; store.set('keys', keys); toast('키를 지웠습니다.'); return render(); }
   if ('models' in d) {
-    try { const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': keys.gemini } }), j = await r.json(); if (!r.ok) throw 0; const ms = j.models.filter(m => m.supportedGenerationMethods?.includes('generateContent')).map(m => m.name.replace('models/', '')); $('#models').innerHTML = ms.map(m => `<option value="${esc(m)}">`).join(''); toast(`키가 맞습니다. 모델 ${ms.length}개를 불러왔습니다.`); } catch { toast('키를 확인할 수 없습니다. 다시 붙여넣어 주세요.'); }
+    try { const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': keys.gemini } }), j = await r.json(); if (!r.ok) throw 0; const ms = j.models.filter(m => m.supportedGenerationMethods?.includes('generateContent')).map(m => m.name.replace('models/', '')); $('#models').innerHTML = ms.map(m => `<option value="${esc(m)}">`).join(''); toast('실제로 글을 만들 수 있는지 확인하고 있습니다.'); try { await gemini({ key: keys.gemini, model: keys.lite, parts: [{ text: '안녕이라고만 답해 주세요.' }] }); toast('키가 맞고, 글 만들기도 됩니다.'); } catch (x) { toast('키는 맞지만 글 만들기에 실패했습니다. ' + x.message); } } catch { toast('키를 확인할 수 없습니다. 다시 붙여넣어 주세요.'); }
   }
 });
 document.addEventListener('submit', async e => {
