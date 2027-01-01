@@ -1,0 +1,11 @@
+// src/ 파일을 합쳐 docs/index.html 한 파일로 만듭니다: node build.mjs
+import { readFileSync as r, writeFileSync as w } from 'node:fs';
+const js = ['data', 'guide', 'engine', 'app'].map(f => r(`src/${f}.js`, 'utf8')).join('\n').replaceAll('</script', '<\\/script');
+w('docs/index.html', `<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>나만의 지침서</title><meta name="description" content="질문에 답을 골라 내 채널만의 영상 지침서와 제작 자료를 만듭니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e5a45'/%3E%3Cpath d='M9 8h14v3H9zm0 6h14v3H9zm0 6h8v3H9z' fill='%23f2c14b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>${r('src/style.css', 'utf8')}</style></head><body>
+<header><button data-go="home">나만의 지침서</button><button data-go="wizard">1단계</button><button data-go="studio">2단계</button><button data-go="settings">설정</button></header>
+<main id="app"></main><div id="toast" role="status"></div><script>${js}</script></body></html>`);
