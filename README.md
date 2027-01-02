@@ -38,6 +38,7 @@ npx wrangler secret put YOUTUBE_API_KEY
 
 ## 고치기
 - 질문과 선택지: `src/data.js`에서 `|새 선택지`를 덧붙입니다.
+- 화면 디자인: `src/style.css`, 3D 그림은 `docs/img/` (직접 렌더링함. `docs/index.html`과 함께 올려야 그림이 보임)
 - 지침서 문장: `src/guide.js` (롱폼 `buildLong`, 숏폼 `buildShort`)
 - 숏폼 제작 과정과 TXT 모양: `src/short.js`
 - 고친 뒤 `node build.mjs`를 실행하면 `docs/index.html`이 새로 만들어집니다.

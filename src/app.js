@@ -81,15 +81,15 @@ function research_() {
 
 // ---------- 화면 ----------
 const guideList = (xs, label) => xs.length ? `<section class="panel"><h3>내 지침서</h3><ul class="lib">${xs.map(g => `<li><div><b>${label ? `<i class="tag">${FMT[g.fmt || 'long']}</i>` : ''}${esc(g.name)}</b><span>${esc(g.date)} · 만든 영상 ${(g.history || []).length}편</span></div><button class="ghost" data-use="${g.id}">제작 시나리오 만들기</button><button class="link" data-dl="${g.id}">파일 받기</button><button class="link" data-del="${g.id}">지우기</button></li>`).join('')}</ul></section>` : '';
+const door = (attr, img, title, text) => `<button class="door" ${attr}><img alt="" src="img/${img}.webp" width="900" height="620"><b>${title}</b><span>${text}</span></button>`;
+const banner = (img, title, sub = '') => `<section class="banner"><img alt="" src="img/${img}.webp"><div>${title}${sub ? `<p>${sub}</p>` : ''}</div></section>`;
 function home() {
-  return `<section class="hero"><h1>내 채널만의<br>영상 지침서를 만듭니다</h1><p>내 생각을 담은 지침서를 만들고, 그 지침서로 제목부터 대본, 이미지 프롬프트까지 만들 수 있습니다.</p></section>
-  <div class="doors"><button class="door" data-fmt="long"><b>롱폼</b><span>5분에서 90분까지. 후킹, 본편 대본, 장면별 가로 이미지 프롬프트를 만듭니다.</span></button>
-  <button class="door alt" data-fmt="short"><b>숏폼</b><span>50초 3부작 쇼츠. 캐릭터 시트, 화별 시나리오와 나레이션, 세로 이미지 프롬프트를 만듭니다.</span></button></div>${guideList(guides, true)}`;
+  return `<section class="stage"><div class="stage-in"><h1>내 채널만의<br><em>영상 지침서</em></h1><p>내 생각을 담은 지침서를 만들고, 그 지침서로 제목부터 대본, 이미지 프롬프트까지 만듭니다.</p>
+  <div class="doors">${door('data-fmt="long"', 'long', '롱폼', '5분에서 90분까지. 후킹, 본편 대본, 가로 이미지 프롬프트')}${door('data-fmt="short"', 'short', '숏폼', '50초 3부작. 캐릭터 시트, 나레이션, 세로 이미지 프롬프트')}</div></div></section><div class="below">${guideList(guides, true)}</div>`;
 }
 function hub() {
-  return `<section class="hero slim"><h1>${FMT[fmt]}</h1></section>
-  <div class="doors"><button class="door" data-go="wizard"><b>지침서 제작</b><span>${genreOf(draft) ? `만들던 ${esc(genreOf(draft).name)} 지침서가 있습니다. 이어서 합니다.` : '질문에 답을 골라 내 지침서를 만듭니다.'}</span></button>
-  <button class="door alt" data-go="studio"><b>제작 시나리오</b><span>${job ? `"${esc(job.topic.slice(0, 24))}" 작업이 저장되어 있습니다.` : '지침서와 주제를 넣으면 영상 제작 자료가 TXT 파일로 나옵니다.'}</span></button></div>${guideList(myGuides())}`;
+  return `${banner(fmt, `<h1>${FMT[fmt]}</h1>`, fmt === 'short' ? '짧게 끊어 다음 화를 기다리게 만드는 쇼츠' : '오래 머물며 끝까지 듣게 만드는 긴 영상')}
+  <div class="doors big">${door('data-go="wizard"', 'guide', '지침서 제작', genreOf(draft) ? `만들던 ${esc(genreOf(draft).name)} 지침서가 있습니다. 이어서 합니다.` : '질문에 답을 골라 내 지침서를 만듭니다.')}${door('data-go="studio"', 'scenario', '제작 시나리오', job ? `"${esc(job.topic.slice(0, 24))}" 작업이 저장되어 있습니다.` : '지침서와 주제를 넣으면 영상 제작 자료가 TXT 파일로 나옵니다.')}</div>${guideList(myGuides())}`;
 }
 function wizard() {
   const g = genreOf(draft), miss = missing(step);
@@ -98,7 +98,7 @@ function wizard() {
   if (step === 0) body = `<h2>어떤 이야기를 하고 싶으세요?</h2><div class="genres">${GENRES.map(x => `<button class="genre" data-genre="${x.id}" aria-pressed="${g?.id === x.id}"><b>${x.name}</b><span>${fmt === 'short' && x.id === 'folk' ? '조선시대 배경, 가족의 정과 비밀이 담긴 옛이야기' : x.desc}</span></button>`).join('')}</div>${g ? `<div class="notice"><b>${g.name}에서 고정되는 것</b><ul>${fixedOf(g, fmt).map(f => `<li>${f}</li>`).join('')}</ul></div>` : ''}`;
   else if (step === END) body = finish();
   else body = `<h2>${STEPS[step]}</h2>${step === MINE ? field('channel', '채널 이름', '', draft.channel) : ''}${questions(step).map(question).join('')}${step === 1 ? field('idea', '내 생각 넣기 (선택)', '이 지침서에 꼭 지키고 싶은 나만의 방식이 있으면 적어 주세요. 가장 먼저 따르도록 지침서에 들어갑니다. 예: 주인공은 늘 손으로 일하는 사람이고, 악인도 한 번은 이해받는다.', draft.idea, 4) : step === 3 ? field('avoidWords', '이 채널에서 쓰지 않을 표현', '쉼표로 구분합니다. 비워 두어도 됩니다.', draft.avoidWords) : ''}<button class="ghost" data-random>비어 있는 질문 추천으로 채우기</button>`;
-  return `${nav}<div class="page">${body}<footer class="foot">${step ? '<button class="ghost" data-prev>이전</button>' : '<span></span>'}${step < END ? `<span class="left" role="status">${miss.length ? `남은 질문: ${esc(miss.slice(0, 2).join(', '))}${miss.length > 2 ? ` 외 ${miss.length - 2}개` : ''}` : ''}</span><button class="main" data-next ${step === 0 && !g ? 'disabled' : ''}>다음</button>` : ''}</footer></div>`;
+  return `${banner('guide', `<p class="title">${FMT[fmt]} 지침서 제작</p>`)}${nav}<div class="page">${body}<footer class="foot">${step ? '<button class="ghost" data-prev>이전</button>' : '<span></span>'}${step < END ? `<span class="left" role="status">${miss.length ? `남은 질문: ${esc(miss.slice(0, 2).join(', '))}${miss.length > 2 ? ` 외 ${miss.length - 2}개` : ''}` : ''}</span><button class="main" data-next ${step === 0 && !g ? 'disabled' : ''}>다음</button>` : ''}</footer></div>`;
 }
 function finish() {
   const all = STEPS.slice(0, END).map((s, i) => [s, missing(i), i]).filter(x => x[1].length);
@@ -114,7 +114,7 @@ function studioView() {
   if (job && !studio.newOne) return jobView();
   const text = currentGuide(), g = text ? readGuide(text, fmt) : null;
   const sp = g && withSpec(g.spec, studio.over), N = (k, label, max) => `<label>${label}<input type="number" min="1" max="${max}" data-over="${k}" value="${sp[k]}"></label>`;
-  return `<div class="page wide"><h2>${FMT[fmt]} 제작 시나리오</h2>
+  return `${banner('scenario', `<h2>${FMT[fmt]} 제작 시나리오</h2>`, '지침서와 주제를 넣으면 제작 자료가 TXT로 나옵니다.')}<div class="page wide">
   <section class="panel"><h3>지침서</h3><div class="row">${myGuides().length ? `<select id="pickGuide" aria-label="저장된 지침서"><option value="">저장된 지침서 고르기</option>${myGuides().map(x => `<option value="${x.id}" ${x.id === studio.guideId ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : ''}<label class="file ghost">지침서 파일 열기<input type="file" id="guideFile" accept=".txt,.md,text/plain"></label></div>
   <details ${text ? '' : 'open'}><summary>${text ? '지침서 내용 보기' : '또는 붙여넣기'}</summary><textarea id="pasteGuide" rows="8" placeholder="지침서 내용을 붙여넣으세요" ${studio.guideId ? 'readonly' : ''}>${esc(text)}</textarea></details>
   ${g && !g.known ? '<p class="help">다른 곳에서 만든 지침서라서 본문에 적힌 숫자를 찾아 읽었습니다. 아래 분량이 맞는지 확인해 주세요.</p>' : ''}</section>
@@ -135,7 +135,7 @@ function jobView() {
   const end = job.done >= job.steps.length, sec = sections(job); if (!sec.some(s => s.id === tab)) tab = sec[0]?.id || '';
   const cur = sec.find(s => s.id === tab), len = script(job).length, sp = job.spec, short = job.fmt === 'short', on = running === job, M = job.out.meta;
   const like = M ? (short ? M.episodes.flatMap(m => m.titles) : [...M.titles, ...M.shorts]).filter(t => job.refs[t.ref - 1] && likeness(t.text, job.refs[t.ref - 1].title) >= .7) : [];
-  return `<div class="page wide"><h2>${esc(job.topic)}</h2><div class="prog"><div class="bar"><i style="width:${job.done / job.steps.length * 100}%"></i></div><p role="status">${end ? '모두 만들었습니다.' : on ? `${esc(stepName(job, job.steps[job.done]))} 만드는 중 (${job.done + 1}/${job.steps.length})${note ? ` · ${esc(note)}` : ''}` : `${job.done}/${job.steps.length}단계까지 저장되어 있습니다.`}</p></div>
+  return `${banner('scenario', `<h2>${esc(job.topic)}</h2>`)}<div class="page wide"><div class="prog"><div class="bar${on ? ' go' : ''}"><i style="width:${job.done / job.steps.length * 100}%"></i></div><p role="status">${end ? '모두 만들었습니다.' : on ? `${esc(stepName(job, job.steps[job.done]))} 만드는 중 (${job.done + 1}/${job.steps.length})${note ? ` · ${esc(note)}` : ''}` : `${job.done}/${job.steps.length}단계까지 저장되어 있습니다.`}</p></div>
   ${job.error && !on ? `<div class="warn">${esc(job.error)}</div>` : ''}
   <div class="acts">${end ? '<button class="main" data-dljob>TXT 파일로 받기</button>' : on ? '<button class="ghost" data-stop>멈추기</button>' : `<button class="main" data-resume>이어서 만들기</button>${job.limit && keys.model !== keys.lite ? '<button class="ghost" data-lite>가벼운 모델로 계속</button>' : ''}${sec.length ? '<button class="ghost" data-dljob>여기까지 받기</button>' : ''}`}${on ? '' : '<button class="link" data-new>새 영상 만들기</button>'}</div>
   ${end ? `<ul class="check">${short ? job.out.eps.map((e, i) => { const l = e.scenes.reduce((a, x) => a + spoken(x).length + 1, 0); return `<li>${i + 1}화 나레이션 ${l}자 (목표 ${sp.min}~${sp.max}자), 장면과 이미지 ${e.scenes.length}장${l < sp.min ? ' - 목표보다 짧습니다.' : l > sp.max ? ' - 목표보다 깁니다.' : ''}</li>`; }).join('') : `<li>본편 ${num(len)}자 (목표 ${num(sp.min)}~${num(sp.max)}자)${len < sp.min ? ' - 목표보다 짧습니다.' : len > sp.max ? ' - 목표보다 깁니다.' : ''}</li><li>본편 이미지 ${job.out.scenes.length}장, 후킹 이미지 ${job.out.hook.length}장</li><li>"내가 채울 부분"을 넣어야 내 영상이 됩니다.</li>`}${like.length ? `<li class="bad">원래 제목과 많이 닮은 제목이 ${like.length}개 있습니다. 올리기 전에 고쳐 주세요: ${like.map(t => esc(t.text)).join(' / ')}</li>` : ''}${job.kind === 'fact' ? '<li class="bad">사실 확인 탭의 항목을 직접 확인한 뒤 올려 주세요.</li>' : ''}<li>실제 장면으로 보일 수 있는 AI 그림이나 음성을 썼다면 유튜브 업로드 화면에서 변경·합성 콘텐츠로 표시해 주세요.</li></ul>` : ''}
@@ -151,7 +151,7 @@ function settings() {
 let prev = 'home';
 function render(top) {
   app.innerHTML = { home, hub, wizard, studio: studioView, settings }[view]();
-  document.querySelectorAll('header [data-go]').forEach(b => b.toggleAttribute('data-on', b.dataset.go === view)); document.body.dataset.fmt = view === 'home' ? '' : fmt; $('header [data-go=hub]').textContent = FMT[fmt];
+  document.querySelectorAll('header [data-go]').forEach(b => b.toggleAttribute('data-on', b.dataset.go === view)); document.body.dataset.view = view; document.body.dataset.fmt = view === 'home' ? '' : fmt; $('header [data-go=hub]').textContent = FMT[fmt];
   if (top) { scrollTo(0, 0); $('.steps [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }
 }
 function go(v) { if (v === 'settings' && view !== 'settings') prev = view; view = v; look.msg = ''; if (v === 'studio') syncStudio(); if (!look.q || v !== 'settings') setQuery(); render(true); }
